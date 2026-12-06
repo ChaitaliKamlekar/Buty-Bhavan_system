@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buty Bhavan • Property & Rent System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #0b1120;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+
+    /* ================= LOGIN SCREEN ================= */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: linear-gradient(rgba(10, 15, 28, 0.45), rgba(10, 15, 28, 0.65)),
+                  url('/static/city-bg.png') no-repeat center center / cover;
+      z-index: 1000;
+    }
+
+    .glass-login-card {
+      width: 100%;
+      max-width: 390px;
+      padding: 40px 32px;
+      border-radius: 18px;
+      background: rgba(20, 28, 43, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 16px;
+      border-radius: 12px;
+      background: rgba(20, 184, 166, 0.2);
+      border: 1px solid #14b8a6;
+      color: #2dd4bf;
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(20, 184, 166, 0.35);
+    }
+
+    .glass-login-card h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+    }
+
+    .glass-login-card p.subtitle {
+      margin: 6px 0 26px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .input-group {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: #14b8a6;
+    }
+
+    .login-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin: 14px 0 22px;
+      color: #cbd5e1;
+    }
+
+    .login-options label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .login-options a {
+      color: #14b8a6;
+      text-decoration: none;
+    }
+
+    .btn-signin {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #14b8a6;
+      color: #042f2e;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(20, 184, 166, 0.4);
+    }
+
+    .btn-signin:hover {
+      background: #2dd4bf;
+    }
+
+    #login-error {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #f87171;
+      display: none;
+    }
+
+    /* ================= ADMIN DASHBOARD ================= */
+    #dashboard-screen {
+      display: none;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 20px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 24px;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-brand .mini-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(20, 184, 166, 0.2);
+      border: 1px solid #14b8a6;
+      color: #2dd4bf;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-logout {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-logout:hover {
+      background: #ef4444;
+      border-color: #ef4444;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .stat-card span {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .stat-card h3 {
+      font-size: 26px;
+      margin-top: 8px;
+      color: #ffffff;
+    }
+
+    .panel {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .panel h3 {
+      font-size: 16px;
+      margin-bottom: 16px;
+      color: #e2e8f0;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .add-form input, .add-form select {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+    }
+
+    .btn-add {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #14b8a6;
+      color: #042f2e;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 12px;
+      border-bottom: 1px solid #1e293b;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    th {
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-paid { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .badge-pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .badge-owner { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+    .badge-vacant { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+
+    .action-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 12px;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+
+    .btn-pay { background: #14b8a6; color: #042f2e; font-weight: 600; }
+    .btn-del { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOGIN SCREEN ================= -->
+  <div id="login-screen">
+    <div class="glass-login-card">
+      <div class="brand-badge">B</div>
+      <h2>BUTY BHAVAN</h2>
+      <p class="subtitle">Admin Portal • Property & Rent System</p>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="admin" required />
+        </div>
+
+        <div class="input-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="••••••••" required />
+        </div>
+
+        <div class="login-options">
+          <label><input type="checkbox" id="remember-me" /> Remember Me</label>
+          <a href="#" onclick="alert('Default Login: admin / admin123')">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="btn-signin">Sign In</button>
+        <p id="login-error">Invalid username or password!</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= DASHBOARD SCREEN ================= -->
+  <div id="dashboard-screen">
+    <div class="topbar">
+      <div class="topbar-brand">
+        <div class="mini-logo">B</div>
+        <div>
+          <h2 style="font-size: 18px;">BUTY BHAVAN</h2>
+          <span style="font-size: 12px; color: #94a3b8;">Property & Rent Management Ledger</span>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>Total Units</span>
+        <h3 id="stat-total">0</h3>
+      </div>
+      <div class="stat-card">
+        <span>Occupied / Active Units</span>
+        <h3 id="stat-occupied">0</h3>
+      </div>
+      <div class="stat-card">
+        <span>Total Monthly Rent</span>
+        <h3 id="stat-rent">₹0</h3>
+      </div>
+      <div class="stat-card">
+        <span>Pending Payments</span>
+        <h3 id="stat-pending" style="color: #fbbf24;">0</h3>
+      </div>
+    </div>
+
+    <!-- Add New Unit -->
+    <div class="panel">
+      <h3>Add New Property Unit</h3>
+      <form class="add-form" onsubmit="addUnit(event)">
+        <select id="floor" required>
+          <option value="Ground Floor">Ground Floor</option>
+          <option value="First Floor">First Floor</option>
+          <option value="Second Floor">Second Floor</option>
+          <option value="Terrace">Terrace</option>
+        </select>
+        <input type="text" id="unit_no" placeholder="Unit No (e.g. Shop 1)" required />
+        <input type="text" id="occupant_name" placeholder="Occupant Name" required />
+        <input type="text" id="business_type" placeholder="Business (Retail/Office)" required />
+        <input type="number" id="area_sqft" placeholder="Area (Sq.Ft)" required />
+        <select id="agreement_type">
+          <option value="LICENSEE">LICENSEE</option>
+          <option value="LEASE/RENT NOTE">LEASE/RENT NOTE</option>
+          <option value="Owner">Owner</option>
+        </select>
+        <input type="number" id="monthly_rent" placeholder="Monthly Rent (₹)" required />
+        <select id="payment_mode">
+          <option value="Bank">Bank</option>
+          <option value="Cash">Cash</option>
+          <option value="-">-</option>
+        </select>
+        <select id="status">
+          <option value="Paid">Paid</option>
+          <option value="Pending">Pending</option>
+          <option value="Vacant">Vacant</option>
+          <option value="Owner">Owner</option>
+        </select>
+        <button type="submit" class="btn-add">+ Add Unit</button>
+      </form>
+    </div>
+
+    <!-- Rent Ledger Table -->
+    <div class="panel">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="margin: 0;">Buty Bhavan Complete Unit Ledger</h3>
+        <input type="text" id="search-box" onkeyup="filterTable()" placeholder="Search unit or occupant..." 
+               style="padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 13px; width: 240px;" />
+      </div>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Floor</th>
+              <th>Unit No</th>
+              <th>Occupant Name</th>
+              <th>Business Type</th>
+              <th>Area (Sq.Ft)</th>
+              <th>Agreement</th>
+              <th>Monthly Rent</th>
+              <th>Mode</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="units-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allUnits = [];
+
+    window.onload = function () {
+      if (localStorage.getItem("buty_auth") === "true") {
+        showDashboard();
+      }
+    };
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const errorEl = document.getElementById("login-error");
+
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+
+      if (res.ok) {
+        errorEl.style.display = "none";
+        localStorage.setItem("buty_auth", "true");
+        showDashboard();
+      } else {
+        errorEl.style.display = "block";
+      }
+    }
+
+    function showDashboard() {
+      document.getElementById("login-screen").style.display = "none";
+      document.getElementById("dashboard-screen").style.display = "block";
+      loadUnits();
+    }
+
+    function logout() {
+      localStorage.removeItem("buty_auth");
+      document.getElementById("dashboard-screen").style.display = "none";
+      document.getElementById("login-screen").style.display = "flex";
+    }
+
+    async function loadUnits() {
+      const res = await fetch("/api/units");
+      allUnits = await res.json();
+      renderTable(allUnits);
+    }
+
+    function renderTable(units) {
+      const tbody = document.getElementById("units-table");
+      tbody.innerHTML = "";
+
+      let occupied = 0;
+      let totalRent = 0;
+      let pending = 0;
+
+      units.forEach((u) => {
+        const statusLower = (u.status || "").toLowerCase();
+        if (statusLower !== "vacant") occupied++;
+        totalRent += (u.monthly_rent || 0);
+        if (statusLower === "pending") pending++;
+
+        let badgeClass = "badge-vacant";
+        if (statusLower === "paid") badgeClass = "badge-paid";
+        else if (statusLower === "pending") badgeClass = "badge-pending";
+        else if (statusLower === "owner") badgeClass = "badge-owner";
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${u.floor || "-"}</td>
+            <td><strong>${u.unit_no || "-"}</strong></td>
+            <td>${u.occupant_name || "-"}</td>
+            <td>${u.business_type || "-"}</td>
+            <td>${u.area_sqft ? u.area_sqft.toLocaleString("en-IN") : "-"}</td>
+            <td>${u.agreement_type || "-"}</td>
+            <td>₹${(u.monthly_rent || 0).toLocaleString("en-IN")}</td>
+            <td>${u.payment_mode || "-"}</td>
+            <td><span class="badge ${badgeClass}">${u.status || "-"}</span></td>
+            <td>
+              ${statusLower === "pending" ? `<button class="action-btn btn-pay" onclick="markPaid(${u.id})">Mark Paid</button>` : ""}
+              <button class="action-btn btn-del" onclick="deleteUnit(${u.id})">Delete</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      document.getElementById("stat-total").innerText = units.length;
+      document.getElementById("stat-occupied").innerText = occupied;
+      document.getElementById("stat-rent").innerText = "₹" + totalRent.toLocaleString("en-IN");
+      document.getElementById("stat-pending").innerText = pending;
+    }
+
+    function filterTable() {
+      const q = document.getElementById("search-box").value.toLowerCase();
+      const filtered = allUnits.filter(u =>
+        (u.unit_no || "").toLowerCase().includes(q) ||
+        (u.occupant_name || "").toLowerCase().includes(q) ||
+        (u.floor || "").toLowerCase().includes(q)
+      );
+      renderTable(filtered);
+    }
+
+    async function addUnit(e) {
+      e.preventDefault();
+      const payload = {
+        floor: document.getElementById("floor").value,
+        unit_no: document.getElementById("unit_no").value,
+        occupant_name: document.getElementById("occupant_name").value,
+        business_type: document.getElementById("business_type").value,
+        area_sqft: parseInt(document.getElementById("area_sqft").value) || 0,
+        agreement_type: document.getElementById("agreement_type").value,
+        monthly_rent: parseFloat(document.getElementById("monthly_rent").value) || 0,
+        payment_mode: document.getElementById("payment_mode").value,
+        status: document.getElementById("status").value,
+      };
+
+      await fetch("/api/units", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      e.target.reset();
+      loadUnits();
+    }
+
+    async function markPaid(id) {
+      await fetch(`/api/units/${id}/pay`, { method: "PUT" });
+      loadUnits();
+    }
+
+    async function deleteUnit(id) {
+      await fetch(`/api/units/${id}`, { method: "DELETE" });
+      loadUnits();
+    }
+  </script>
+</body>
+</html>
