@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Buty Bhavan • Property & Rent System</title>
+  <title>Buty Bhavan • Smart Property & Rent System</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -14,12 +16,12 @@
     }
 
     body {
-      background-color: #0b1120;
+      background-color: #090e1a;
       color: #f8fafc;
       min-height: 100vh;
     }
 
-    /* ================= LOGIN SCREEN ================= */
+    /* ================= LOGIN SCREEN (GLASSMORPHISM + CITYSCAPE) ================= */
     #login-screen {
       position: fixed;
       inset: 0;
@@ -146,21 +148,23 @@
       display: none;
     }
 
-    /* ================= ADMIN DASHBOARD ================= */
+    /* ================= MODERN EXECUTIVE DASHBOARD ================= */
     #dashboard-screen {
       display: none;
-      max-width: 1320px;
+      max-width: 1380px;
       margin: 0 auto;
-      padding: 28px 20px;
+      padding: 24px 20px;
     }
 
     .topbar {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 20px;
+      gap: 14px;
+      padding-bottom: 18px;
       border-bottom: 1px solid #1e293b;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .topbar-brand {
@@ -170,50 +174,88 @@
     }
 
     .topbar-brand .mini-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      background: rgba(20, 184, 166, 0.2);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(20, 184, 166, 0.18);
       border: 1px solid #14b8a6;
       color: #2dd4bf;
+      font-size: 18px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 0 14px rgba(20, 184, 166, 0.25);
     }
 
-    .btn-logout {
-      padding: 8px 16px;
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-pill {
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-top {
+      padding: 8px 14px;
       border-radius: 8px;
       border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
-      font-size: 13px;
+      background: #131c31;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-top:hover {
+      border-color: #14b8a6;
+      color: #2dd4bf;
     }
 
     .btn-logout:hover {
       background: #ef4444;
       border-color: #ef4444;
+      color: #ffffff;
     }
 
+    /* Stats Row */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px;
-      margin-bottom: 28px;
+      margin-bottom: 22px;
     }
 
     .stat-card {
-      background: #111827;
+      background: linear-gradient(145deg, #111827, #0f172a);
       border: 1px solid #1e293b;
       border-radius: 14px;
-      padding: 20px;
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
     }
 
     .stat-card span {
-      font-size: 13px;
+      font-size: 12px;
       color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
 
     .stat-card h3 {
@@ -222,37 +264,92 @@
       color: #ffffff;
     }
 
+    /* Middle Visual Grid: Building Map + Doughnut Chart + Bar Chart & Alerts */
+    .middle-grid {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr 1.1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 1050px) {
+      .middle-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .panel {
       background: #111827;
       border: 1px solid #1e293b;
       border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 24px;
+      padding: 18px 20px;
     }
 
-    .panel h3 {
-      font-size: 16px;
-      margin-bottom: 16px;
-      color: #e2e8f0;
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
     }
 
+    .panel-header h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .text-teal { color: #14b8a6; }
+
+    /* Building Map Legend */
+    .map-legend {
+      display: flex;
+      gap: 10px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    /* Alert Items */
+    .alert-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    /* Add Unit Form */
     .add-form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
     }
 
     .add-form input, .add-form select {
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 8px;
       border: 1px solid #334155;
-      background: #0f172a;
+      background: #0b1120;
       color: #ffffff;
       font-size: 13px;
+      outline: none;
     }
 
     .btn-add {
-      padding: 10px 16px;
+      padding: 9px 16px;
       border: none;
       border-radius: 8px;
       background: #14b8a6;
@@ -261,15 +358,15 @@
       cursor: pointer;
     }
 
+    /* Complete Ledger Table */
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 10px;
     }
 
     th, td {
       text-align: left;
-      padding: 12px 12px;
+      padding: 12px 10px;
       border-bottom: 1px solid #1e293b;
       font-size: 13px;
       white-space: nowrap;
@@ -278,31 +375,43 @@
     th {
       color: #94a3b8;
       font-weight: 500;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    tr:hover {
+      background: rgba(30, 41, 59, 0.35);
     }
 
     .badge {
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
     }
 
-    .badge-paid { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-    .badge-pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
-    .badge-owner { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
-    .badge-vacant { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+    .badge-paid { background: rgba(20, 184, 166, 0.15); color: #2dd4bf; border: 1px solid rgba(20, 184, 166, 0.3); }
+    .badge-pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-owner { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .badge-vacant { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
 
     .action-btn {
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 6px;
       border: none;
       font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       margin-right: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    .btn-pay { background: #14b8a6; color: #042f2e; font-weight: 600; }
-    .btn-del { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .btn-wa { background: rgba(37, 211, 102, 0.18); color: #4ade80; border: 1px solid rgba(37, 211, 102, 0.35); }
+    .btn-pay { background: #14b8a6; color: #042f2e; }
+    .btn-pdf { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .btn-del { background: rgba(239, 68, 68, 0.18); color: #f87171; }
   </style>
 </head>
 <body>
@@ -336,42 +445,101 @@
     </div>
   </div>
 
-  <!-- ================= DASHBOARD SCREEN ================= -->
+  <!-- ================= MODERN DASHBOARD SCREEN ================= -->
   <div id="dashboard-screen">
+    
+    <!-- Topbar -->
     <div class="topbar">
       <div class="topbar-brand">
         <div class="mini-logo">B</div>
         <div>
-          <h2 style="font-size: 18px;">BUTY BHAVAN</h2>
-          <span style="font-size: 12px; color: #94a3b8;">Property & Rent Management Ledger</span>
+          <h2 style="font-size: 19px; letter-spacing: 0.4px;">BUTY BHAVAN</h2>
+          <span style="font-size: 12px; color: #94a3b8;">Executive Property & Rent Management System</span>
         </div>
       </div>
-      <button class="btn-logout" onclick="logout()">Logout</button>
+
+      <div class="topbar-actions">
+        <div class="alert-pill" id="header-alert">
+          <i class="fa-solid fa-bell"></i> <span id="alert-count-text">0 Pending Rents</span>
+        </div>
+        <button class="btn-top" onclick="exportToCSV()">
+          <i class="fa-solid fa-file-excel text-teal"></i> Export CSV
+        </button>
+        <button class="btn-top" onclick="resetNewMonth()">
+          <i class="fa-solid fa-rotate-right" style="color: #fbbf24;"></i> New Month Reset
+        </button>
+        <button class="btn-top btn-logout" onclick="logout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
     </div>
 
-    <!-- Stats -->
+    <!-- KPI Cards -->
     <div class="stats-grid">
       <div class="stat-card">
-        <span>Total Units</span>
+        <span>Total Property Units</span>
         <h3 id="stat-total">0</h3>
       </div>
       <div class="stat-card">
         <span>Occupied / Active Units</span>
-        <h3 id="stat-occupied">0</h3>
+        <h3 id="stat-occupied" style="color: #38bdf8;">0</h3>
       </div>
       <div class="stat-card">
-        <span>Total Monthly Rent</span>
-        <h3 id="stat-rent">₹0</h3>
+        <span>Expected Monthly Rent</span>
+        <h3 id="stat-rent" style="color: #2dd4bf;">₹0</h3>
       </div>
       <div class="stat-card">
-        <span>Pending Payments</span>
+        <span>Pending Collections</span>
         <h3 id="stat-pending" style="color: #fbbf24;">0</h3>
       </div>
     </div>
 
-    <!-- Add New Unit -->
-    <div class="panel">
-      <h3>Add New Property Unit</h3>
+    <!-- Middle Visual Analytics & Building Map -->
+    <div class="middle-grid">
+      
+      <!-- 1. Interactive Building Floor Map -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fa-solid fa-building text-teal"></i> Interactive Building Map</h3>
+          <div class="map-legend">
+            <span><i class="legend-dot" style="background:#14b8a6;"></i>Paid</span>
+            <span><i class="legend-dot" style="background:#f59e0b;"></i>Pending</span>
+            <span><i class="legend-dot" style="background:#38bdf8;"></i>Owner</span>
+            <span><i class="legend-dot" style="background:#64748b;"></i>Vacant</span>
+          </div>
+        </div>
+        <div id="building-floor-grid" style="display: flex; flex-direction: column-reverse; gap: 12px;"></div>
+      </div>
+
+      <!-- 2. Revenue Doughnut Chart -->
+      <div class="panel" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="panel-header">
+          <h3><i class="fa-solid fa-chart-pie text-teal"></i> Rent Collection</h3>
+        </div>
+        <div style="position: relative; height: 185px; display: flex; justify-content: center;">
+          <canvas id="revenueDoughnutChart"></canvas>
+        </div>
+        <div style="display: flex; justify-content: space-around; font-size: 12px; margin-top: 10px; color: #cbd5e1;">
+          <span>Collected: <strong id="chart-paid-txt" style="color:#2dd4bf;">₹0</strong></span>
+          <span>Pending: <strong id="chart-pend-txt" style="color:#fbbf24;">₹0</strong></span>
+        </div>
+      </div>
+
+      <!-- 3. Floor Revenue Bar Chart + Priority Reminders -->
+      <div class="panel" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="panel-header">
+          <h3><i class="fa-solid fa-bell text-teal"></i> Priority Reminders</h3>
+        </div>
+        <div id="priority-alerts" style="display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto;"></div>
+      </div>
+
+    </div>
+
+    <!-- Add New Unit Collapsible Panel -->
+    <div class="panel" style="margin-bottom: 22px;">
+      <div class="panel-header">
+        <h3><i class="fa-solid fa-plus-circle text-teal"></i> Add New Property Unit</h3>
+      </div>
       <form class="add-form" onsubmit="addUnit(event)">
         <select id="floor" required>
           <option value="Ground Floor">Ground Floor</option>
@@ -404,12 +572,12 @@
       </form>
     </div>
 
-    <!-- Rent Ledger Table -->
+    <!-- Complete Unit Ledger Table -->
     <div class="panel">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-        <h3 style="margin: 0;">Buty Bhavan Complete Unit Ledger</h3>
-        <input type="text" id="search-box" onkeyup="filterTable()" placeholder="Search unit or occupant..." 
-               style="padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 13px; width: 240px;" />
+      <div class="panel-header">
+        <h3><i class="fa-solid fa-table-list text-teal"></i> Buty Bhavan Complete Unit Ledger</h3>
+        <input type="text" id="search-box" onkeyup="filterTable()" placeholder="Search unit, occupant, or floor..." 
+               style="padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #090e1a; color: #fff; font-size: 13px; width: 250px;" />
       </div>
       <div style="overflow-x: auto;">
         <table>
@@ -418,23 +586,24 @@
               <th>Floor</th>
               <th>Unit No</th>
               <th>Occupant Name</th>
-              <th>Business Type</th>
-              <th>Area (Sq.Ft)</th>
+              <th>Business</th>
+              <th>Area</th>
               <th>Agreement</th>
               <th>Monthly Rent</th>
-              <th>Mode</th>
               <th>Status</th>
-              <th>Actions</th>
+              <th style="text-align: right;">Smart Actions</th>
             </tr>
           </thead>
           <tbody id="units-table"></tbody>
         </table>
       </div>
     </div>
+
   </div>
 
   <script>
     let allUnits = [];
+    let revChart = null;
 
     window.onload = function () {
       if (localStorage.getItem("buty_auth") === "true") {
@@ -478,27 +647,45 @@
     async function loadUnits() {
       const res = await fetch("/api/units");
       allUnits = await res.json();
-      renderTable(allUnits);
+      renderDashboard(allUnits);
     }
 
-    function renderTable(units) {
+    function renderDashboard(units) {
       const tbody = document.getElementById("units-table");
       tbody.innerHTML = "";
 
       let occupied = 0;
       let totalRent = 0;
-      let pending = 0;
+      let pendingCount = 0;
+      let paidSum = 0;
+      let pendingSum = 0;
+
+      // Update Visual Building Map & Priority Reminders
+      generateBuildingMap(units);
+      renderPriorityAlerts(units);
 
       units.forEach((u) => {
         const statusLower = (u.status || "").toLowerCase();
+        const rentVal = u.monthly_rent || 0;
+
         if (statusLower !== "vacant") occupied++;
-        totalRent += (u.monthly_rent || 0);
-        if (statusLower === "pending") pending++;
+        totalRent += rentVal;
+
+        if (statusLower === "pending") {
+          pendingCount++;
+          pendingSum += rentVal;
+        } else if (statusLower === "paid") {
+          paidSum += rentVal;
+        }
 
         let badgeClass = "badge-vacant";
         if (statusLower === "paid") badgeClass = "badge-paid";
         else if (statusLower === "pending") badgeClass = "badge-pending";
         else if (statusLower === "owner") badgeClass = "badge-owner";
+
+        const safeName = (u.occupant_name || "Tenant").replace(/'/g, "");
+        const safeUnit = (u.unit_no || "Unit").replace(/'/g, "");
+        const safeFloor = (u.floor || "").replace(/'/g, "");
 
         tbody.innerHTML += `
           <tr>
@@ -506,14 +693,27 @@
             <td><strong>${u.unit_no || "-"}</strong></td>
             <td>${u.occupant_name || "-"}</td>
             <td>${u.business_type || "-"}</td>
-            <td>${u.area_sqft ? u.area_sqft.toLocaleString("en-IN") : "-"}</td>
+            <td>${u.area_sqft ? u.area_sqft.toLocaleString("en-IN") + " sq.ft" : "-"}</td>
             <td>${u.agreement_type || "-"}</td>
-            <td>₹${(u.monthly_rent || 0).toLocaleString("en-IN")}</td>
-            <td>${u.payment_mode || "-"}</td>
+            <td><strong>₹${rentVal.toLocaleString("en-IN")}</strong></td>
             <td><span class="badge ${badgeClass}">${u.status || "-"}</span></td>
-            <td>
-              ${statusLower === "pending" ? `<button class="action-btn btn-pay" onclick="markPaid(${u.id})">Mark Paid</button>` : ""}
-              <button class="action-btn btn-del" onclick="deleteUnit(${u.id})">Delete</button>
+            <td style="text-align: right;">
+              ${statusLower === "pending" ? `
+                <button class="action-btn btn-wa" onclick="sendWhatsAppReminder('${safeName}', '${safeUnit}', ${rentVal})" title="Send WhatsApp Reminder">
+                  <i class="fa-brands fa-whatsapp"></i> Remind
+                </button>
+                <button class="action-btn btn-pay" onclick="markPaid(${u.id})">
+                  <i class="fa-solid fa-check"></i> Mark Paid
+                </button>
+              ` : ""}
+              ${statusLower === "paid" ? `
+                <button class="action-btn btn-pdf" onclick="generatePDFReceipt('${safeName}', '${safeUnit}', ${rentVal}, '${safeFloor}')" title="Download Rent Receipt">
+                  <i class="fa-solid fa-file-pdf"></i> Receipt
+                </button>
+              ` : ""}
+              <button class="action-btn btn-del" onclick="deleteUnit(${u.id})" title="Delete Unit">
+                <i class="fa-solid fa-trash"></i>
+              </button>
             </td>
           </tr>
         `;
@@ -522,7 +722,154 @@
       document.getElementById("stat-total").innerText = units.length;
       document.getElementById("stat-occupied").innerText = occupied;
       document.getElementById("stat-rent").innerText = "₹" + totalRent.toLocaleString("en-IN");
-      document.getElementById("stat-pending").innerText = pending;
+      document.getElementById("stat-pending").innerText = pendingCount;
+      document.getElementById("alert-count-text").innerText = `${pendingCount} Pending Rents`;
+      document.getElementById("chart-paid-txt").innerText = "₹" + paidSum.toLocaleString("en-IN");
+      document.getElementById("chart-pend-txt").innerText = "₹" + pendingSum.toLocaleString("en-IN");
+
+      renderChart(paidSum, pendingSum);
+    }
+
+    // 1. Visual Building Map Generator
+    function generateBuildingMap(units) {
+      const container = document.getElementById("building-floor-grid");
+      container.innerHTML = "";
+
+      const floorWise = {};
+      units.forEach(u => {
+        const fl = u.floor || "Other";
+        if (!floorWise[fl]) floorWise[fl] = [];
+        floorWise[fl].push(u);
+      });
+
+      Object.keys(floorWise).forEach(fl => {
+        let row = `
+          <div style="display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #1e293b; padding-bottom: 10px;">
+            <span style="font-size: 11px; width: 95px; color: #94a3b8; font-weight: 600; text-transform: uppercase;">${fl}</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; flex: 1;">`;
+
+        floorWise[fl].forEach(u => {
+          const st = (u.status || "").toLowerCase();
+          let style = "background: rgba(148, 163, 184, 0.12); border: 1px dashed #64748b; color: #cbd5e1;";
+          if (st === "paid") style = "background: rgba(20, 184, 166, 0.18); border: 1px solid #14b8a6; color: #2dd4bf;";
+          else if (st === "pending") style = "background: rgba(245, 158, 11, 0.18); border: 1px solid #f59e0b; color: #fbbf24;";
+          else if (st === "owner") style = "background: rgba(56, 189, 248, 0.18); border: 1px solid #38bdf8; color: #7dd3fc;";
+
+          row += `
+            <div onclick="document.getElementById('search-box').value='${u.unit_no}'; filterTable();"
+                 title="${u.occupant_name} • ₹${(u.monthly_rent || 0).toLocaleString('en-IN')} (${u.status})"
+                 style="padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; ${style}">
+              ${u.unit_no}
+            </div>`;
+        });
+
+        row += `</div></div>`;
+        container.innerHTML += row;
+      });
+    }
+
+    // 2. Priority Reminders Panel
+    function renderPriorityAlerts(units) {
+      const container = document.getElementById("priority-alerts");
+      const pendingUnits = units.filter(u => (u.status || "").toLowerCase() === "pending");
+
+      if (pendingUnits.length === 0) {
+        container.innerHTML = `<p style="font-size: 13px; color: #2dd4bf; text-align: center; padding: 20px 0;">All rents collected for this month!</p>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      pendingUnits.forEach(u => {
+        const safeName = (u.occupant_name || "Tenant").replace(/'/g, "");
+        const safeUnit = (u.unit_no || "Unit").replace(/'/g, "");
+        container.innerHTML += `
+          <div class="alert-item">
+            <div>
+              <strong style="color: #fde68a;">${u.unit_no} • ${u.occupant_name}</strong>
+              <div style="color: #cbd5e1; font-size: 11px; margin-top: 2px;">Pending: ₹${(u.monthly_rent || 0).toLocaleString("en-IN")}</div>
+            </div>
+            <button class="action-btn btn-wa" onclick="sendWhatsAppReminder('${safeName}', '${safeUnit}', ${u.monthly_rent || 0})">
+              <i class="fa-brands fa-whatsapp"></i>
+            </button>
+          </div>`;
+      });
+    }
+
+    // 3. Doughnut Chart
+    function renderChart(paid, pending) {
+      const ctx = document.getElementById("revenueDoughnutChart").getContext("2d");
+      if (revChart) revChart.destroy();
+      revChart = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: ["Collected (₹)", "Pending (₹)"],
+          datasets: [{
+            data: [paid, pending],
+            backgroundColor: ["#14b8a6", "#f59e0b"],
+            borderColor: "#111827",
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          cutout: "72%"
+        }
+      });
+    }
+
+    // 4. WhatsApp Rent Reminder
+    function sendWhatsAppReminder(name, unit, rent) {
+      const msg = encodeURIComponent(`Namaste ${name} ji,\nButy Bhavan ke ${unit} ka is mahine ka rent ₹${rent.toLocaleString("en-IN")} pending hai. Kripya jald jama karein.\n- Buty Bhavan Management`);
+      window.open(`https://wa.me/?text=${msg}`, "_blank");
+    }
+
+    // 5. PDF Rent Receipt Generator
+    function generatePDFReceipt(name, unit, rent, floor) {
+      const win = window.open("", "", "height=600,width=750");
+      win.document.write(`
+        <html><head><title>Rent Receipt - ${unit}</title></head>
+        <body style="font-family: Arial, sans-serif; padding: 40px; color: #1e293b;">
+          <div style="border: 2px solid #0f766e; padding: 30px; border-radius: 12px; max-width: 550px; margin: 0 auto;">
+            <h2 style="color: #0f766e; text-align: center; margin-bottom: 4px;">BUTY BHAVAN</h2>
+            <p style="text-align: center; font-size: 12px; color: #64748b; margin-top: 0;">Commercial & Residential Property Management • Nagpur</p>
+            <hr style="border: 1px solid #cbd5e1; margin: 18px 0;" />
+            <h3 style="text-align: center; letter-spacing: 1px;">OFFICIAL RENT RECEIPT</h3>
+            <p><strong>Receipt Date:</strong> ${new Date().toLocaleDateString("en-IN")}</p>
+            <p><strong>Received From:</strong> ${name}</p>
+            <p><strong>Property Unit:</strong> ${unit} (${floor})</p>
+            <p><strong>Monthly Rent Paid:</strong> ₹${rent.toLocaleString("en-IN")}</p>
+            <p><strong>Payment Status:</strong> PAID IN FULL</p>
+            <div style="margin-top: 50px; text-align: right;">
+              <span style="border-top: 1px solid #334155; padding-top: 6px; font-size: 13px;">Authorized Signatory (Buty Bhavan)</span>
+            </div>
+          </div>
+        </body></html>
+      `);
+      win.document.close();
+      win.print();
+    }
+
+    // 6. Export Ledger to CSV (Excel)
+    function exportToCSV() {
+      let csv = "Floor,Unit No,Occupant Name,Business Type,Area SqFt,Agreement Type,Monthly Rent,Payment Mode,Status\n";
+      allUnits.forEach(u => {
+        csv += `"${u.floor}","${u.unit_no}","${u.occupant_name}","${u.business_type}",${u.area_sqft},"${u.agreement_type}",${u.monthly_rent},"${u.payment_mode}","${u.status}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Buty_Bhavan_Ledger_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    // 7. Reset New Month
+    async function resetNewMonth() {
+      if (!confirm("Kya aap naye mahine ke liye saare 'Paid' tenants ko wapas 'Pending' karna chahti hain?")) return;
+      await fetch("/api/units/reset-month", { method: "PUT" });
+      loadUnits();
     }
 
     function filterTable() {
@@ -532,7 +879,7 @@
         (u.occupant_name || "").toLowerCase().includes(q) ||
         (u.floor || "").toLowerCase().includes(q)
       );
-      renderTable(filtered);
+      renderDashboard(filtered);
     }
 
     async function addUnit(e) {
@@ -565,6 +912,7 @@
     }
 
     async function deleteUnit(id) {
+      if (!confirm("Delete this unit?")) return;
       await fetch(`/api/units/${id}`, { method: "DELETE" });
       loadUnits();
     }
