@@ -68,6 +68,13 @@ async def mark_paid(unit_id: int, db: Session = Depends(get_db)):
     db.commit()
     return {"status": "success"}
 
+@app.put("/api/units/reset-month")
+async def reset_month(db: Session = Depends(get_db)):
+    # Saare Paid units ko naye mahine ke liye Pending kar dega (Vacant/Owner waise hi rahenge)
+    db.query(Unit).filter(Unit.status == "Paid").update({"status": "Pending"})
+    db.commit()
+    return {"status": "success"}
+
 @app.delete("/api/units/{unit_id}")
 async def delete_unit(unit_id: int, db: Session = Depends(get_db)):
     unit = db.query(Unit).filter(Unit.id == unit_id).first()
