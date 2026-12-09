@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Buty Bhavan • Smart Property & Rent System</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Buty Bhavan • 3D Smart Rental System</title>
+  <link rel="icon" href="data:," />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Three.js Real-Time 3D Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -16,142 +20,306 @@
     }
 
     body {
-      background-color: #090e1a;
+      background-color: #050b14;
       color: #f8fafc;
       min-height: 100vh;
     }
 
-    /* ================= LOGIN SCREEN (GLASSMORPHISM + CITYSCAPE) ================= */
+    /* ================= SPLIT-SCREEN 3D NEON LOGIN ================= */
     #login-screen {
       position: fixed;
       inset: 0;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: #050b14;
+      background-image:
+        radial-gradient(circle at 72% 50%, rgba(20, 184, 166, 0.16), transparent 55%),
+        radial-gradient(circle at 20% 45%, rgba(56, 189, 248, 0.1), transparent 45%);
+      z-index: 9999;
+      overflow-y: auto;
+    }
+
+    #login-screen::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(20, 184, 166, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20, 184, 166, 0.04) 1px, transparent 1px);
+      background-size: 42px 42px;
+      pointer-events: none;
+    }
+
+    .login-top-nav {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      padding: 20px;
-      background: linear-gradient(rgba(10, 15, 28, 0.45), rgba(10, 15, 28, 0.65)),
-                  url('/static/city-bg.png') no-repeat center center / cover;
-      z-index: 1000;
+      padding: 16px 5%;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(5, 11, 20, 0.75);
+      backdrop-filter: blur(10px);
     }
 
-    .glass-login-card {
-      width: 100%;
-      max-width: 390px;
-      padding: 40px 32px;
-      border-radius: 18px;
-      background: rgba(20, 28, 43, 0.65);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
-      text-align: center;
+    .login-top-nav .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
-    .brand-badge {
-      width: 48px;
-      height: 48px;
-      margin: 0 auto 16px;
-      border-radius: 12px;
-      background: rgba(20, 184, 166, 0.2);
-      border: 1px solid #14b8a6;
+    .login-top-nav .nav-hex {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(20, 184, 166, 0.18);
+      border: 1.5px solid #14b8a6;
       color: #2dd4bf;
-      font-size: 20px;
-      font-weight: 700;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 18px rgba(20, 184, 166, 0.35);
+      box-shadow: 0 0 12px rgba(20, 184, 166, 0.35);
     }
 
-    .glass-login-card h2 {
-      font-size: 22px;
-      font-weight: 700;
+    .login-main-split {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding: 20px 5%;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Left: Glassmorphic Login Card */
+    .login-card-left {
+      width: 100%;
+      max-width: 420px;
+      flex-shrink: 0;
+      background: rgba(13, 22, 38, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: 0 0 45px rgba(20, 184, 166, 0.14), 0 25px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .logo-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .logo-hex {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: rgba(20, 184, 166, 0.16);
+      border: 2px solid #14b8a6;
+      color: #2dd4bf;
+      font-size: 21px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(20, 184, 166, 0.45);
+    }
+
+    .logo-text h2 {
+      font-size: 23px;
+      font-weight: 800;
       letter-spacing: 0.6px;
-      color: #ffffff;
+      background: linear-gradient(90deg, #38bdf8, #2dd4bf);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    .glass-login-card p.subtitle {
-      margin: 6px 0 26px;
-      font-size: 13px;
+    .logo-text span {
+      font-size: 11px;
+      font-weight: 600;
       color: #94a3b8;
+      letter-spacing: 0.6px;
     }
 
-    .input-group {
-      text-align: left;
-      margin-bottom: 16px;
+    .welcome-msg {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 22px;
     }
 
-    .input-group label {
+    .input-wrapper {
+      margin-bottom: 15px;
+    }
+
+    .input-wrapper label {
       display: block;
       font-size: 12px;
       color: #cbd5e1;
       margin-bottom: 6px;
+      font-weight: 500;
     }
 
-    .input-group input {
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-box i {
+      position: absolute;
+      left: 14px;
+      color: #2dd4bf;
+      font-size: 14px;
+    }
+
+    .input-box input {
       width: 100%;
-      padding: 12px 14px;
+      padding: 12px 14px 12px 40px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(7, 13, 24, 0.85);
       color: #ffffff;
       font-size: 14px;
       outline: none;
+      transition: all 0.2s;
     }
 
-    .input-group input:focus {
-      border-color: #14b8a6;
+    .input-box input:focus {
+      border-color: #2dd4bf;
+      box-shadow: 0 0 14px rgba(45, 212, 191, 0.3);
     }
 
-    .login-options {
+    .options-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
-      margin: 14px 0 22px;
       color: #cbd5e1;
+      margin: 14px 0 20px;
     }
 
-    .login-options label {
+    .options-row label {
       display: flex;
       align-items: center;
       gap: 6px;
       cursor: pointer;
     }
 
-    .login-options a {
-      color: #14b8a6;
+    .options-row a {
+      color: #38bdf8;
       text-decoration: none;
     }
 
-    .btn-signin {
+    .btn-sign-in {
       width: 100%;
-      padding: 12px;
+      padding: 13px;
       border: none;
       border-radius: 10px;
-      background: #14b8a6;
-      color: #042f2e;
+      background: linear-gradient(90deg, #38bdf8, #14b8a6);
+      color: #03151e;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 16px rgba(20, 184, 166, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 22px rgba(20, 184, 166, 0.45);
+      transition: transform 0.2s, box-shadow 0.2s;
     }
 
-    .btn-signin:hover {
-      background: #2dd4bf;
+    .btn-sign-in:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(45, 212, 191, 0.6);
+    }
+
+    .secure-note {
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     #login-error {
       margin-top: 12px;
       font-size: 13px;
       color: #f87171;
+      text-align: center;
       display: none;
     }
 
-    /* ================= MODERN EXECUTIVE DASHBOARD ================= */
+    /* Right: Real-Time Interactive 3D WebGL Viewport */
+    .showcase-right {
+      flex: 1;
+      height: 540px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #threejs-building-canvas {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      border-radius: 20px;
+    }
+
+    #threejs-building-canvas:active {
+      cursor: grabbing;
+    }
+
+    .holo-pill {
+      position: absolute;
+      background: rgba(10, 18, 32, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e2e8f0;
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 12px rgba(56, 189, 248, 0.25);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .pill-top-left { top: 8%; left: 6%; border-color: #38bdf8; }
+    .pill-top-right { top: 10%; right: 6%; border-color: #2dd4bf; }
+    .pill-bottom-left { bottom: 16%; left: 4%; border-color: #c084fc; }
+    .pill-hint { bottom: 4%; right: 4%; border-color: rgba(148, 163, 184, 0.3); color: #94a3b8; font-weight: 500; }
+
+    .login-bottom-bar {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      padding: 12px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(5, 11, 20, 0.8);
+    }
+
+    @media (max-width: 960px) {
+      .showcase-right { display: none; }
+      .login-main-split { justify-content: center; }
+    }
+
+    /* ================= EXECUTIVE NEON DASHBOARD ================= */
     #dashboard-screen {
       display: none;
-      max-width: 1380px;
+      max-width: 1400px;
       margin: 0 auto;
       padding: 24px 20px;
     }
@@ -174,18 +342,18 @@
     }
 
     .topbar-brand .mini-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
       background: rgba(20, 184, 166, 0.18);
-      border: 1px solid #14b8a6;
+      border: 1.5px solid #14b8a6;
       color: #2dd4bf;
-      font-size: 18px;
-      font-weight: 700;
+      font-size: 19px;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 14px rgba(20, 184, 166, 0.25);
+      box-shadow: 0 0 16px rgba(20, 184, 166, 0.3);
     }
 
     .topbar-actions {
@@ -212,7 +380,7 @@
       padding: 8px 14px;
       border-radius: 8px;
       border: 1px solid #334155;
-      background: #131c31;
+      background: #0f172a;
       color: #e2e8f0;
       font-size: 12px;
       font-weight: 500;
@@ -234,7 +402,6 @@
       color: #ffffff;
     }
 
-    /* Stats Row */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -243,12 +410,11 @@
     }
 
     .stat-card {
-      background: linear-gradient(145deg, #111827, #0f172a);
+      background: linear-gradient(145deg, #0f172a, #0b1120);
       border: 1px solid #1e293b;
       border-radius: 14px;
       padding: 18px 20px;
-      position: relative;
-      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
     .stat-card span {
@@ -264,22 +430,21 @@
       color: #ffffff;
     }
 
-    /* Middle Visual Grid: Building Map + Doughnut Chart + Bar Chart & Alerts */
     .middle-grid {
       display: grid;
-      grid-template-columns: 1.7fr 1fr 1.1fr;
+      grid-template-columns: 1.6fr 1fr 1.1fr;
       gap: 18px;
       margin-bottom: 22px;
     }
 
-    @media (max-width: 1050px) {
+    @media (max-width: 1080px) {
       .middle-grid {
         grid-template-columns: 1fr;
       }
     }
 
     .panel {
-      background: #111827;
+      background: #0f172a;
       border: 1px solid #1e293b;
       border-radius: 14px;
       padding: 18px 20px;
@@ -301,9 +466,8 @@
       gap: 8px;
     }
 
-    .text-teal { color: #14b8a6; }
+    .text-teal { color: #2dd4bf; }
 
-    /* Building Map Legend */
     .map-legend {
       display: flex;
       gap: 10px;
@@ -319,19 +483,17 @@
       margin-right: 4px;
     }
 
-    /* Alert Items */
     .alert-item {
       padding: 10px 12px;
       border-radius: 10px;
       background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.25);
+      border: 1px solid rgba(245, 158, 11, 0.28);
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
     }
 
-    /* Add Unit Form */
     .add-form {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -342,7 +504,7 @@
       padding: 9px 12px;
       border-radius: 8px;
       border: 1px solid #334155;
-      background: #0b1120;
+      background: #050b14;
       color: #ffffff;
       font-size: 13px;
       outline: none;
@@ -352,13 +514,12 @@
       padding: 9px 16px;
       border: none;
       border-radius: 8px;
-      background: #14b8a6;
-      color: #042f2e;
-      font-weight: 600;
+      background: linear-gradient(90deg, #38bdf8, #14b8a6);
+      color: #03151e;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    /* Complete Ledger Table */
     table {
       width: 100%;
       border-collapse: collapse;
@@ -380,7 +541,7 @@
     }
 
     tr:hover {
-      background: rgba(30, 41, 59, 0.35);
+      background: rgba(30, 41, 59, 0.4);
     }
 
     .badge {
@@ -390,10 +551,10 @@
       font-weight: 600;
     }
 
-    .badge-paid { background: rgba(20, 184, 166, 0.15); color: #2dd4bf; border: 1px solid rgba(20, 184, 166, 0.3); }
-    .badge-pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-    .badge-owner { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
-    .badge-vacant { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+    .badge-paid { background: rgba(20, 184, 166, 0.16); color: #2dd4bf; border: 1px solid rgba(20, 184, 166, 0.35); }
+    .badge-pending { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-owner { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-vacant { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
 
     .action-btn {
       padding: 6px 10px;
@@ -416,36 +577,80 @@
 </head>
 <body>
 
-  <!-- ================= LOGIN SCREEN ================= -->
+  <!-- ================= SPLIT-SCREEN 3D NEON LOGIN ================= -->
   <div id="login-screen">
-    <div class="glass-login-card">
-      <div class="brand-badge">B</div>
-      <h2>BUTY BHAVAN</h2>
-      <p class="subtitle">Admin Portal • Property & Rent System</p>
+    <div class="login-top-nav">
+      <div class="nav-hex">B</div>
+      <strong style="letter-spacing: 0.8px; font-size: 15px;">BUTY BHAVAN</strong>
+      <span style="font-size: 11px; color: #2dd4bf; background: rgba(20,184,166,0.12); padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(20,184,166,0.3);">
+        <i class="fa-solid fa-cube"></i> Live 3D Complex Explorer
+      </span>
+    </div>
 
-      <form onsubmit="handleLogin(event)">
-        <div class="input-group">
-          <label for="username">Username</label>
-          <input type="text" id="username" placeholder="admin" required />
+    <div class="login-main-split">
+      <!-- Left Glassmorphic Login Form -->
+      <div class="login-card-left">
+        <div class="logo-header">
+          <div class="logo-hex">B</div>
+          <div class="logo-text">
+            <h2>BUTY BHAVAN</h2>
+            <span>SMART RENTAL SYSTEM • ADMIN PORTAL</span>
+          </div>
         </div>
 
-        <div class="input-group">
-          <label for="password">Password</label>
-          <input type="password" id="password" placeholder="••••••••" required />
-        </div>
+        <p class="welcome-msg">
+          Welcome back, Admin. Please sign in to manage property units, agreements, and live rent collections.
+        </p>
 
-        <div class="login-options">
-          <label><input type="checkbox" id="remember-me" /> Remember Me</label>
-          <a href="#" onclick="alert('Default Login: admin / admin123')">Forgot Password?</a>
-        </div>
+        <form onsubmit="handleLogin(event)">
+          <div class="input-wrapper">
+            <label for="username">Username</label>
+            <div class="input-box">
+              <i class="fa-solid fa-user"></i>
+              <input type="text" id="username" placeholder="admin" required />
+            </div>
+          </div>
 
-        <button type="submit" class="btn-signin">Sign In</button>
-        <p id="login-error">Invalid username or password!</p>
-      </form>
+          <div class="input-wrapper">
+            <label for="password">Password</label>
+            <div class="input-box">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="password" placeholder="••••••••" required />
+            </div>
+          </div>
+
+          <div class="options-row">
+            <label><input type="checkbox" id="remember-me" checked /> Remember Me</label>
+            <a href="#" onclick="alert('Default Admin Credentials: admin / admin123')">Forgot Password?</a>
+          </div>
+
+          <button type="submit" class="btn-sign-in">
+            Sign In to Dashboard <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <p id="login-error">Invalid username or password!</p>
+        </form>
+
+        <div class="secure-note">
+          Protected by Buty Bhavan Security • Smart Ledger v2.0
+        </div>
+      </div>
+
+      <!-- Right Real-Time Interactive 3D WebGL Buty Bhavan Model -->
+      <div class="showcase-right">
+        <span class="holo-pill pill-top-left"><i class="fa-solid fa-building text-teal"></i> Upper Residential</span>
+        <span class="holo-pill pill-top-right"><i class="fa-solid fa-layer-group text-teal"></i> Terrace Units</span>
+        <span class="holo-pill pill-bottom-left"><i class="fa-solid fa-store" style="color:#fbbf24;"></i> Ground Floor Commercial</span>
+        <span class="holo-pill pill-hint"><i class="fa-solid fa-arrows-rotate"></i> Drag to Rotate 360° • Scroll to Zoom</span>
+        <div id="threejs-building-canvas"></div>
+      </div>
+    </div>
+
+    <div class="login-bottom-bar">
+      © 2026 Buty Bhavan Property Management Ledger • Real-Time 3D Occupancy & Rent Tracking System
     </div>
   </div>
 
-  <!-- ================= MODERN DASHBOARD SCREEN ================= -->
+  <!-- ================= EXECUTIVE NEON DASHBOARD ================= -->
   <div id="dashboard-screen">
     
     <!-- Topbar -->
@@ -453,8 +658,8 @@
       <div class="topbar-brand">
         <div class="mini-logo">B</div>
         <div>
-          <h2 style="font-size: 19px; letter-spacing: 0.4px;">BUTY BHAVAN</h2>
-          <span style="font-size: 12px; color: #94a3b8;">Executive Property & Rent Management System</span>
+          <h2 style="font-size: 19px; letter-spacing: 0.5px; color: #2dd4bf;">BUTY BHAVAN • SMART RENTAL SYSTEM</h2>
+          <span style="font-size: 12px; color: #94a3b8;">Real-Time Occupancy, Analytics & Automated Rent Ledger</span>
         </div>
       </div>
 
@@ -496,8 +701,6 @@
 
     <!-- Middle Visual Analytics & Building Map -->
     <div class="middle-grid">
-      
-      <!-- 1. Interactive Building Floor Map -->
       <div class="panel">
         <div class="panel-header">
           <h3><i class="fa-solid fa-building text-teal"></i> Interactive Building Map</h3>
@@ -511,7 +714,6 @@
         <div id="building-floor-grid" style="display: flex; flex-direction: column-reverse; gap: 12px;"></div>
       </div>
 
-      <!-- 2. Revenue Doughnut Chart -->
       <div class="panel" style="display: flex; flex-direction: column; justify-content: space-between;">
         <div class="panel-header">
           <h3><i class="fa-solid fa-chart-pie text-teal"></i> Rent Collection</h3>
@@ -525,17 +727,15 @@
         </div>
       </div>
 
-      <!-- 3. Floor Revenue Bar Chart + Priority Reminders -->
       <div class="panel" style="display: flex; flex-direction: column; justify-content: space-between;">
         <div class="panel-header">
           <h3><i class="fa-solid fa-bell text-teal"></i> Priority Reminders</h3>
         </div>
         <div id="priority-alerts" style="display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto;"></div>
       </div>
-
     </div>
 
-    <!-- Add New Unit Collapsible Panel -->
+    <!-- Add New Unit Panel -->
     <div class="panel" style="margin-bottom: 22px;">
       <div class="panel-header">
         <h3><i class="fa-solid fa-plus-circle text-teal"></i> Add New Property Unit</h3>
@@ -577,7 +777,7 @@
       <div class="panel-header">
         <h3><i class="fa-solid fa-table-list text-teal"></i> Buty Bhavan Complete Unit Ledger</h3>
         <input type="text" id="search-box" onkeyup="filterTable()" placeholder="Search unit, occupant, or floor..." 
-               style="padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #090e1a; color: #fff; font-size: 13px; width: 250px;" />
+               style="padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #050b14; color: #fff; font-size: 13px; width: 250px;" />
       </div>
       <div style="overflow-x: auto;">
         <table>
@@ -602,10 +802,188 @@
   </div>
 
   <script>
+    /* ================= REAL-TIME 3D BUILDING MODEL (THREE.JS) ================= */
+    function init3DBuilding() {
+      const container = document.getElementById("threejs-building-canvas");
+      if (!container || typeof THREE === "undefined") return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 1000);
+      camera.position.set(16, 13, 17);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      container.innerHTML = "";
+      container.appendChild(renderer.domElement);
+
+      // OrbitControls for 360 degree interactive rotation & zoom
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 1.2;
+      controls.minDistance = 12;
+      controls.maxDistance = 32;
+      controls.maxPolarAngle = Math.PI / 2.15;
+
+      // Lights
+      const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.9);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+      dirLight.position.set(12, 22, 14);
+      scene.add(dirLight);
+
+      const cyanGlow = new THREE.PointLight(0x14b8a6, 2.2, 30);
+      cyanGlow.position.set(-7, 6, 8);
+      scene.add(cyanGlow);
+
+      const purpleGlow = new THREE.PointLight(0xa855f7, 2.0, 30);
+      purpleGlow.position.set(7, 8, -7);
+      scene.add(purpleGlow);
+
+      const complexGroup = new THREE.Group();
+      scene.add(complexGroup);
+
+      // Helper to add neon edge wireframe to any box
+      function addNeonEdges(mesh, colorHex) {
+        const edges = new THREE.EdgesGeometry(mesh.geometry);
+        const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: colorHex }));
+        mesh.add(line);
+      }
+
+      // 1. Base Isometric City Block & Roads
+      const baseGeo = new THREE.BoxGeometry(15, 0.5, 15);
+      const baseMat = new THREE.MeshStandardMaterial({ color: 0x0b1322, roughness: 0.6, metalness: 0.3 });
+      const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+      baseMesh.position.y = -0.25;
+      addNeonEdges(baseMesh, 0x2dd4bf);
+      complexGroup.add(baseMesh);
+
+      const innerPlazaGeo = new THREE.BoxGeometry(12.2, 0.15, 12.2);
+      const innerPlazaMat = new THREE.MeshStandardMaterial({ color: 0x131e33, roughness: 0.7 });
+      const innerPlaza = new THREE.Mesh(innerPlazaGeo, innerPlazaMat);
+      innerPlaza.position.y = 0.07;
+      addNeonEdges(innerPlaza, 0x38bdf8);
+      complexGroup.add(innerPlaza);
+
+      // Helper to create lit windows on buildings
+      function addWindows(parent, w, h, d, rows, cols, colorHex) {
+        const winMat = new THREE.MeshBasicMaterial({ color: colorHex });
+        const winW = (w * 0.65) / cols;
+        const winH = (h * 0.65) / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const wx = -w / 2 + (w / (cols + 1)) * (c + 1);
+            const wy = -h / 2 + (h / (rows + 1)) * (r + 1);
+            const frontWin = new THREE.Mesh(new THREE.PlaneGeometry(winW, winH), winMat);
+            frontWin.position.set(wx, wy, d / 2 + 0.02);
+            parent.add(frontWin);
+
+            const sideWin = new THREE.Mesh(new THREE.PlaneGeometry(winW, winH), winMat);
+            sideWin.rotation.y = Math.PI / 2;
+            sideWin.position.set(w / 2 + 0.02, wy, wx * (d / w));
+            parent.add(sideWin);
+          }
+        }
+      }
+
+      // 2. Back Tall Glass & Purple Neon Tower
+      const towerGeo = new THREE.BoxGeometry(4.2, 8.8, 4.2);
+      const towerMat = new THREE.MeshStandardMaterial({ color: 0x162238, metalness: 0.6, roughness: 0.2 });
+      const tower = new THREE.Mesh(towerGeo, towerMat);
+      tower.position.set(2.5, 4.5, -2.5);
+      addNeonEdges(tower, 0xc084fc);
+      addWindows(tower, 4.2, 8.4, 4.2, 7, 3, 0x38bdf8);
+      complexGroup.add(tower);
+
+      // 3. Left Upper Residential Wing
+      const leftWingGeo = new THREE.BoxGeometry(4.4, 5.6, 4.0);
+      const wingMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.3 });
+      const leftWing = new THREE.Mesh(leftWingGeo, wingMat);
+      leftWing.position.set(-2.8, 2.9, -1.6);
+      addNeonEdges(leftWing, 0x2dd4bf);
+      addWindows(leftWing, 4.4, 5.2, 4.0, 4, 3, 0xfbbf24);
+      complexGroup.add(leftWing);
+
+      // 4. Right Residential Wing with Green Terrace Garden
+      const rightWingGeo = new THREE.BoxGeometry(4.2, 4.8, 4.4);
+      const rightWing = new THREE.Mesh(rightWingGeo, wingMat);
+      rightWing.position.set(2.8, 2.5, 2.2);
+      addNeonEdges(rightWing, 0x38bdf8);
+      addWindows(rightWing, 4.2, 4.4, 4.4, 3, 3, 0x2dd4bf);
+      complexGroup.add(rightWing);
+
+      // Rooftop Terrace Garden & Pool on Right Wing
+      const gardenGeo = new THREE.BoxGeometry(3.6, 0.15, 3.8);
+      const gardenMat = new THREE.MeshStandardMaterial({ color: 0x0d9488 });
+      const garden = new THREE.Mesh(gardenGeo, gardenMat);
+      garden.position.set(2.8, 4.95, 2.2);
+      complexGroup.add(garden);
+
+      // 5. Front Ground Floor Commercial Shops (Shop 1 & Shop 2)
+      const shop1Geo = new THREE.BoxGeometry(2.8, 2.2, 3.0);
+      const shopMat = new THREE.MeshStandardMaterial({ color: 0x0f1c30, metalness: 0.4, roughness: 0.3 });
+      const shop1 = new THREE.Mesh(shop1Geo, shopMat);
+      shop1.position.set(-3.2, 1.2, 2.8);
+      addNeonEdges(shop1, 0x14b8a6);
+      addWindows(shop1, 2.8, 1.4, 3.0, 1, 2, 0xfef08a);
+      complexGroup.add(shop1);
+
+      const shop2 = new THREE.Mesh(shop1Geo, shopMat);
+      shop2.position.set(-0.2, 1.2, 3.2);
+      addNeonEdges(shop2, 0x38bdf8);
+      addWindows(shop2, 2.8, 1.4, 3.0, 1, 2, 0x7dd3fc);
+      complexGroup.add(shop2);
+
+      // 6. Animated Cars on Perimeter Road
+      const car1 = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.45, 0.6),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.5 })
+      );
+      car1.position.set(-4, 0.35, 6.7);
+      complexGroup.add(car1);
+
+      const car2 = new THREE.Mesh(
+        new THREE.BoxGeometry(0.6, 0.45, 1.1),
+        new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x7e22ce, emissiveIntensity: 0.5 })
+      );
+      car2.position.set(6.7, 0.35, -3);
+      complexGroup.add(car2);
+
+      let car1Pos = -5.5;
+      let car2Pos = -5.5;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        car1Pos += 0.04;
+        if (car1Pos > 5.5) car1Pos = -5.5;
+        car1.position.x = car1Pos;
+
+        car2Pos += 0.035;
+        if (car2Pos > 5.5) car2Pos = -5.5;
+        car2.position.z = car2Pos;
+
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener("resize", () => {
+        if (!container.clientWidth) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+    }
+
+    /* ================= DASHBOARD & API LOGIC ================= */
     let allUnits = [];
     let revChart = null;
 
     window.onload = function () {
+      init3DBuilding();
       if (localStorage.getItem("buty_auth") === "true") {
         showDashboard();
       }
@@ -660,7 +1038,6 @@
       let paidSum = 0;
       let pendingSum = 0;
 
-      // Update Visual Building Map & Priority Reminders
       generateBuildingMap(units);
       renderPriorityAlerts(units);
 
@@ -730,7 +1107,6 @@
       renderChart(paidSum, pendingSum);
     }
 
-    // 1. Visual Building Map Generator
     function generateBuildingMap(units) {
       const container = document.getElementById("building-floor-grid");
       container.innerHTML = "";
@@ -768,7 +1144,6 @@
       });
     }
 
-    // 2. Priority Reminders Panel
     function renderPriorityAlerts(units) {
       const container = document.getElementById("priority-alerts");
       const pendingUnits = units.filter(u => (u.status || "").toLowerCase() === "pending");
@@ -795,7 +1170,6 @@
       });
     }
 
-    // 3. Doughnut Chart
     function renderChart(paid, pending) {
       const ctx = document.getElementById("revenueDoughnutChart").getContext("2d");
       if (revChart) revChart.destroy();
@@ -806,7 +1180,7 @@
           datasets: [{
             data: [paid, pending],
             backgroundColor: ["#14b8a6", "#f59e0b"],
-            borderColor: "#111827",
+            borderColor: "#0f172a",
             borderWidth: 3
           }]
         },
@@ -819,13 +1193,11 @@
       });
     }
 
-    // 4. WhatsApp Rent Reminder
     function sendWhatsAppReminder(name, unit, rent) {
       const msg = encodeURIComponent(`Namaste ${name} ji,\nButy Bhavan ke ${unit} ka is mahine ka rent ₹${rent.toLocaleString("en-IN")} pending hai. Kripya jald jama karein.\n- Buty Bhavan Management`);
       window.open(`https://wa.me/?text=${msg}`, "_blank");
     }
 
-    // 5. PDF Rent Receipt Generator
     function generatePDFReceipt(name, unit, rent, floor) {
       const win = window.open("", "", "height=600,width=750");
       win.document.write(`
@@ -851,7 +1223,6 @@
       win.print();
     }
 
-    // 6. Export Ledger to CSV (Excel)
     function exportToCSV() {
       let csv = "Floor,Unit No,Occupant Name,Business Type,Area SqFt,Agreement Type,Monthly Rent,Payment Mode,Status\n";
       allUnits.forEach(u => {
@@ -865,7 +1236,6 @@
       a.click();
     }
 
-    // 7. Reset New Month
     async function resetNewMonth() {
       if (!confirm("Kya aap naye mahine ke liye saare 'Paid' tenants ko wapas 'Pending' karna chahti hain?")) return;
       await fetch("/api/units/reset-month", { method: "PUT" });
